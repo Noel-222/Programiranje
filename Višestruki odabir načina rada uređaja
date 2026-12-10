@@ -1,90 +1,78 @@
-#define led1 10
-#define led2 11
-#define led3 12
+#define zelena 10
+#define zuta 11
+#define crvena 12
 #define tipkalo1 2
 #define tipkalo2 3
-
-bool stanjeTipkala1 = HIGH;
-bool prethodnoStanjeTipkala1 = HIGH;
-bool stanjeTipkala2 = HIGH;
-
+bool stanjeTipkala1;
+bool stanjeTipkala2;
+byte zadnjeStanjeIzbor = HIGH;
 byte rezimRada = 0;
-int zadnjiIspisaniRezim = -1;
-
-void ispisiRezim(byte rezim) {
-  switch (rezim) {
-    case 0:
-      digitalWrite(led1, LOW);
-      digitalWrite(led2, LOW);
-      digitalWrite(led3, LOW);
-      Serial.println("Režim 0: ISKLJUČENO");
-      break;
-
-    case 1:
-      digitalWrite(led1, HIGH);
-      digitalWrite(led2, LOW);
-      digitalWrite(led3, LOW);
-      Serial.println("Režim 1: EKO RADAR");
-      break;
-
-    case 2:
-      digitalWrite(led1, LOW);
-      digitalWrite(led2, HIGH);
-      digitalWrite(led3, LOW);
-      Serial.println("Rezim 2: POJAČANI RAD");
-      break;
-
-    case 3:
-      digitalWrite(led1, LOW);
-      digitalWrite(led2, LOW);
-      digitalWrite(led3, HIGH);
-      Serial.println("Režim 3: MAKSIMALNO OPTEREĆENJE");
-      break;
-
-    default:
-      digitalWrite(led1, LOW);
-      digitalWrite(led2, LOW);
-      digitalWrite(led3, LOW);
-      Serial.println("Greška: Nepoznat režim!");
-      break;
-  }
-}
 
 void setup() {
   Serial.begin(9600);
 
-  pinMode(led1, OUTPUT);
-  pinMode(led2, OUTPUT);
-  pinMode(led3, OUTPUT);
+  pinMode(zelena, OUTPUT);
+  pinMode(zuta, OUTPUT);
+  pinMode(crvena, OUTPUT);
+
   pinMode(tipkalo1, INPUT_PULLUP);
   pinMode(tipkalo2, INPUT_PULLUP);
 
-  digitalWrite(led1, LOW);
-  digitalWrite(led2, LOW);
-  digitalWrite(led3, LOW);
-
-  ispisiRezim(rezimRada);
-  zadnjiIspisaniRezim = rezimRada;
+  digitalWrite(zelena, LOW);
+  digitalWrite(zuta, LOW);
+  digitalWrite(crvena, LOW);
 }
 
 void loop() {
   stanjeTipkala1 = digitalRead(tipkalo1);
   stanjeTipkala2 = digitalRead(tipkalo2);
 
-
   if (stanjeTipkala2 == LOW) {
     rezimRada = 0;
-  } else {
-    if (prethodnoStanjeTipkala1 == HIGH && stanjeTipkala1 == LOW) {
-      rezimRada = (rezimRada + 1) % 4;
-      delay(50); 
-    }
   }
 
-  prethodnoStanjeTipkala1 = stanjeTipkala1;
-
-  if (rezimRada != zadnjiIspisaniRezim) {
-    ispisiRezim(rezimRada);
-    zadnjiIspisaniRezim = rezimRada;
+  if (stanjeTipkala1 == LOW && stanjeTipkala2 == HIGH) {
+    rezimRada = (rezimRada + 1) % 4;
+    delay(50);
   }
+  zadnjeStanjeIzbor = stanjeTipkala1;
+
+    switch (rezimRada) {
+    case 0: 
+      digitalWrite(zelena, LOW);
+      digitalWrite(zuta, LOW);
+      digitalWrite(crvena, LOW);
+      Serial.println("Rezim 0: ISKLJUCENO");
+      break;
+
+    case 1:
+      digitalWrite(zelena, HIGH);
+      digitalWrite(zuta, LOW);
+      digitalWrite(crvena, LOW);
+      Serial.println("Rezim 1: EKO RAD");
+      break;
+
+    case 2:
+      digitalWrite(zelena, LOW);
+      digitalWrite(zuta, HIGH);
+      digitalWrite(crvena, LOW);
+      Serial.println("Rezim 2: POJACANI RAD");
+      break;
+
+    case 3:
+      digitalWrite(zelena, LOW);
+      digitalWrite(zuta, LOW);
+      digitalWrite(crvena, HIGH);
+      Serial.println("Rezim 3: MAKSIMALNO OPTERECENJE");
+      break;
+
+    default:
+      digitalWrite(zelena, LOW);
+      digitalWrite(zuta, LOW);
+      digitalWrite(crvena, LOW);
+      Serial.println("Greska: Nepoznat rezim!");
+      break;
+  }
+
+  delay(100);
 }
