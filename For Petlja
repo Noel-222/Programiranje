@@ -48,7 +48,26 @@ void loop() {
     }
   } else if(stanjeTipkala2 == LOW){
     for (byte brojac = 0; brojac < 5; brojac++){
-      Serial.print
+      Serial.println("--- SVJETLOSNI VAL ZAVRSEN ---");
+  }
+
+  if (stanjeTipkeAlarm == LOW) {
+    Serial.println("!!! UPOZORENJE: ALARM AKTIVIRAN !!!");
+
+    for (byte i = 1; i <= 5; i++) {
+      Serial.print("Alarm impuls: ");
+      Serial.print(i);
+      Serial.println(" / 5");
+
+      digitalWrite(PIN_CRVENA, HIGH);
+      digitalWrite(PIN_ZUTA, HIGH);
+      delay(trajanjeImpulsa);
+
+      digitalWrite(PIN_CRVENA, LOW);
+      digitalWrite(PIN_ZUTA, LOW);
+      delay(trajanjeImpulsa);
     }
+
+    Serial.println("!!! ALARM ZAVRSEN !!!");
   }
 }
